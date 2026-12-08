@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 — 2026-12-08
+
+- Keep the standalone web UI in component-level visual parity with the canonical Storeroom interface while retaining its own public standalone background.
+- Make the GitHub README Chinese-first and add a linked English README for language switching.
+
 ## 0.2.1 — 2026-12-08
 
 - Align typography across the Storeroom family: Noto Sans SC for general UI and item text, Noto Serif SC for place/section headings, and Cormorant Garamond for quantities and counts.
