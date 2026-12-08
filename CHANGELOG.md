@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-08
+
+- Add MCP sticky-note tools to list, create, edit and remove Storeroom notes.
+- Notes can optionally link to an inventory item, and note mutations use the same revision-aware semantic retry path as inventory changes.
+- Note references accept an id, exact note text or a unique text fragment; ambiguous fragments fail closed.
+
 ## 0.2.2 — 2026-12-08
 
 - Keep the standalone web UI in component-level visual parity with the canonical Storeroom interface while retaining its own public standalone background.

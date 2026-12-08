@@ -17,6 +17,7 @@ Umi Storeroom is designed for household-scale inventory: food, medicine, daily s
 - Two-line item labels in icon view and full-width rows in text view
 - Automatic bilingual item-icon matching with manual icon override
 - Standalone MCP server exposing read and semantic mutation tools
+- MCP tools for listing, adding, editing, removing, and optionally item-linking sticky notes
 - In-memory tests for MCP mutations so automated tests never touch real inventory
 
 ## Quick start

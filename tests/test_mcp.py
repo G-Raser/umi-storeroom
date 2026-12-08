@@ -45,6 +45,32 @@ class Tests(unittest.TestCase):
     def test_overview_and_get(self):
         b=FakeBackend();out=execute_tool("storeroom_overview",{"place":"冰箱"},b);self.assertEqual(out["items"][0]["name"],"牛奶");self.assertIn("low_stock",out["items"][0]["attention"])
         one=execute_tool("storeroom_get",{"item":"牛奶"},b);self.assertEqual(one["item"]["id"],"milk")
+    def test_notes_crud_and_item_link(self):
+        b=FakeBackend()
+        added=execute_tool("storeroom_note_add",{"text":"Restock milk","item":"牛奶"},b)
+        nid=added["note"]["id"]
+        self.assertEqual(added["note"]["item"]["id"],"milk")
+        self.assertEqual(execute_tool("storeroom_notes_list",{"query":"stock"},b)["notes"][0]["id"],nid)
+        changed=execute_tool("storeroom_note_update",{"note":"Restock","text":"Restock after the weekend","clear_item":True},b)
+        self.assertEqual(changed["note"]["text"],"Restock after the weekend")
+        self.assertNotIn("item",changed["note"])
+        removed=execute_tool("storeroom_note_remove",{"note":nid},b)
+        self.assertEqual(removed["removed"]["id"],nid)
+        self.assertEqual(execute_tool("storeroom_notes_list",{},b)["notes"],[])
+
+    def test_note_update_requires_change_and_refuses_ambiguous_fragment(self):
+        b=FakeBackend()
+        a=execute_tool("storeroom_note_add",{"text":"Restock milk"},b)["note"]
+        execute_tool("storeroom_note_add",{"text":"Restock tissues"},b)
+        with self.assertRaises(Exception):execute_tool("storeroom_note_update",{"note":a["id"]},b)
+        with self.assertRaises(Exception):execute_tool("storeroom_note_remove",{"note":"Restock"},b)
+
+    def test_note_mutation_replays_after_conflict(self):
+        b=FakeBackend();b.conflict_once=True
+        out=execute_tool("storeroom_note_add",{"text":"Save after conflict"},b)
+        self.assertEqual(out["note"]["text"],"Save after conflict")
+        self.assertEqual(len(b.state["notes"]),1)
+
     def test_site_is_separate_from_place_and_extensible(self):
         b=FakeBackend();b.state["sites"]=[{"id":"home","name":"Home"},{"id":"cabin","name":"Cabin"}]
         added=execute_tool("storeroom_add",{"name":"备用药","site":"Cabin","place":"储物柜"},b)

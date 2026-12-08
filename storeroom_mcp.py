@@ -18,7 +18,7 @@ DEFAULT_MCP_TOKEN_FILE=ROOT/".runtime"/"mcp-auth-token"
 DEFAULT_PATH_SECRET_FILE=ROOT/".runtime"/"path-secret"
 PATH_PREFIX="/_client"
 SERVER_NAME="umi-storeroom"
-SERVER_VERSION="0.2.0"
+SERVER_VERSION="0.3.0"
 def _local_timezone():
     try:return ZoneInfo(os.getenv("STOREROOM_TIMEZONE","UTC"))
     except Exception:return ZoneInfo("UTC")
@@ -37,6 +37,10 @@ def _empty_state()->dict:
 
 TOOL_DESCRIPTIONS={
  "storeroom_overview":("List/search physical inventory, sites, places and attention items. site and place are separate location layers. attention_only returns expiring, low-stock or overdue-check items.",{"site":{"type":"string"},"place":{"type":"string"},"type":{"type":"string","enum":["food","medicine","supply","other"]},"query":{"type":"string"},"attention_only":{"type":"boolean","default":False}},[]),
+ "storeroom_notes_list":("List Storeroom sticky notes. Optionally filter by text query or linked inventory item.",{"query":{"type":"string"},"item":{"type":"string"}},[]),
+ "storeroom_note_add":("Add one Storeroom sticky note. Optionally link it to one inventory item.",{"text":{"type":"string"},"item":{"type":"string"}},["text"]),
+ "storeroom_note_update":("Edit one Storeroom sticky note by id, exact text or unique text fragment. text and item are optional, but at least one must be provided; clear_item removes an existing item link.",{"note":{"type":"string"},"text":{"type":"string"},"item":{"type":"string"},"clear_item":{"type":"boolean","default":False}},["note"]),
+ "storeroom_note_remove":("Remove one Storeroom sticky note by id, exact text or unique text fragment.",{"note":{"type":"string"}},["note"]),
  "storeroom_site_add":("Add one reusable top-level physical site/location. Use this for a new home, temporary accommodation, city stay or other owner-named place; it is separate from cabinet/fridge storage places.",{"name":{"type":"string"}},["name"]),
  "storeroom_site_update":("Rename one existing top-level site/location.",{"site":{"type":"string"},"name":{"type":"string"}},["site","name"]),
  "storeroom_site_remove":("Remove one non-default top-level site/location only when it contains no items.",{"site":{"type":"string"}},["site"]),
@@ -142,6 +146,27 @@ def _resolve_item(state:dict,ref:str)->dict:
     if len(exact)>1 or len(fuzzy)>1:raise BackendError("item name is ambiguous; use item id")
     raise BackendError("item not found")
 
+def _resolve_note(state:dict,ref:str)->dict:
+    notes=state.get("notes") or []
+    value=str(ref or "").strip()
+    if not value:raise BackendError("note is required")
+    by_id=[n for n in notes if n.get("id")==value]
+    if len(by_id)==1:return by_id[0]
+    exact=[n for n in notes if str(n.get("text","")).casefold()==value.casefold()]
+    if len(exact)==1:return exact[0]
+    fuzzy=[n for n in notes if value.casefold() in str(n.get("text","")).casefold()]
+    if len(fuzzy)==1:return fuzzy[0]
+    if len(exact)>1 or len(fuzzy)>1:raise BackendError("note text is ambiguous; use note id")
+    raise BackendError("note not found")
+
+def _compact_note(state:dict,note:dict)->dict:
+    result={k:note.get(k) for k in ("id","text","createdAt") if note.get(k) not in (None,"")}
+    item_id=str(note.get("itemId") or "")
+    if item_id:
+        item=next((x for x in state.get("items",[]) if x.get("id")==item_id),None)
+        result["item"]={"id":item_id,"name":item.get("name",item_id) if item else item_id}
+    return result
+
 def _date_days(value:str)->int|None:
     if not value:return None
     try:target=date.fromisoformat(str(value)[:10])
@@ -208,6 +233,40 @@ def execute_tool(name:str,args:dict,backend=None)->dict:
             q=str(args["query"]).casefold();items=[x for x in items if q in " ".join(str(x.get(k,"")) for k in ("name","spec","notes")).casefold()]
         if args.get("attention_only"):items=[x for x in items if _attention(state,x)]
         return {"exists":True,"revision":snap.get("revision",0),"sites":state.get("sites",[]),"places":state.get("places",[]),"items":[_compact_item(state,x) for x in items]}
+    if name=="storeroom_notes_list":
+        snap=backend.get();state=snap.get("state") if snap.get("exists") else None
+        if not isinstance(state,dict):return {"exists":False,"revision":snap.get("revision",0),"notes":[]}
+        state=copy.deepcopy(state);_ensure_sites(state);notes=list(state.get("notes",[]))
+        if args.get("query"):
+            q=str(args["query"]).casefold();notes=[n for n in notes if q in str(n.get("text","")).casefold()]
+        if args.get("item"):
+            item=_resolve_item(state,args["item"]);notes=[n for n in notes if n.get("itemId")==item.get("id")]
+        return {"exists":True,"revision":snap.get("revision",0),"notes":[_compact_note(state,n) for n in notes]}
+    if name=="storeroom_note_add":
+        note_id=uuid4().hex
+        def op(state):
+            text=str(args["text"]).strip()
+            if not text:raise BackendError("note text cannot be empty")
+            note={"id":note_id,"text":text,"createdAt":datetime.now(LOCAL_TZ).date().isoformat(),"itemId":""}
+            if args.get("item"):note["itemId"]=_resolve_item(state,args["item"])["id"]
+            state.setdefault("notes",[]).append(note);return note_id
+        saved,nid=_mutate(op,backend);return {"revision":saved["revision"],"note":_compact_note(saved["state"],_resolve_note(saved["state"],nid))}
+    if name=="storeroom_note_update":
+        if not any(k in args for k in ("text","item","clear_item")):raise BackendError("provide text, item or clear_item")
+        def op(state):
+            note=_resolve_note(state,args["note"])
+            if "text" in args:
+                text=str(args["text"]).strip()
+                if not text:raise BackendError("note text cannot be empty")
+                note["text"]=text
+            if args.get("clear_item"):note["itemId"]=""
+            elif "item" in args:note["itemId"]=_resolve_item(state,args["item"])["id"]
+            return note["id"]
+        saved,nid=_mutate(op,backend);return {"revision":saved["revision"],"note":_compact_note(saved["state"],_resolve_note(saved["state"],nid))}
+    if name=="storeroom_note_remove":
+        def op(state):
+            note=_resolve_note(state,args["note"]);nid=note["id"];state["notes"]=[n for n in state.get("notes",[]) if n.get("id")!=nid];return {"id":nid,"text":note.get("text","")}
+        saved,removed=_mutate(op,backend);return {"revision":saved["revision"],"removed":removed}
     if name=="storeroom_site_add":
         site_id=uuid4().hex
         def op(state):
@@ -297,7 +356,7 @@ def handle_message(message:dict)->dict|None:
     return {"jsonrpc":"2.0","id":rid,"error":{"code":-32601,"message":"Method not found"}}
 
 class Handler(BaseHTTPRequestHandler):
-    server_version="UmiStoreroomMCP/0.2"
+    server_version="UmiStoreroomMCP/0.3"
     def log_message(self,fmt,*args):pass
     def send_json(self,payload,code=200):
         encoded=json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode();self.send_response(code);self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Cache-Control","no-store");self.send_header("Content-Length",str(len(encoded)));self.end_headers();self.wfile.write(encoded)
