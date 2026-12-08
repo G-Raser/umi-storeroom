@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-12-08
+
+- Align typography across the Storeroom family: Noto Sans SC for general UI and item text, Noto Serif SC for place/section headings, and Cormorant Garamond for quantities and counts.
+- Remove inconsistent fallback font mixes while keeping the standalone public shell visually distinct.
+
 ## 0.2.0 — 2026-12-08
 
 - Separate physical storage places from item categories: remove the default daily-supplies place and migrate legacy `daily` items into the pantry. Food and supplies can share a pantry and be filtered by type.
