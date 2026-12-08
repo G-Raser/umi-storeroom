@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Umi Storeroom</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='storeroom.css') }}">
+</head>
+<body class="umi-storeroom-page">
+<main class="umi-storeroom-wrap">
+<div class="room" id="room" data-icons="{{ url_for('static', filename='icons.svg') }}">
+  <header class="top cattea-tool-header">
+    <div class="identity cattea-tool-title"><h1>储藏间</h1></div>
+    <div class="storeroom-header-actions"><a href="https://github.com/G-Raser/umi-storeroom" class="storeroom-directory-link" rel="noreferrer">GitHub</a></div>
+  </header>
+  <div class="storeroom-sitebar"><nav id="sites" class="sites" aria-label="按地点查看"></nav><button id="sitesBtn" class="text-btn" type="button">管理地点</button></div>
+  <section id="storeHub" class="store-hub" aria-label="储藏间">
+    <div class="hub-block" id="hubAlertBlock"><button type="button" class="hub-head" data-view="attention"><span>提醒</span><b id="alertDoorCount"></b><i aria-hidden="true">›</i></button><div id="hubAlerts" class="hub-alerts"></div></div>
+    <div class="hub-block"><button type="button" class="hub-head" data-view="box"><span>物品</span><b id="boxDoorCount"></b><i aria-hidden="true">›</i></button><div id="hubPlaces" class="hub-places"></div></div>
+    <div class="hub-block"><button type="button" class="hub-head" data-view="notes"><span>便签</span><b id="noteDoorCount"></b><i aria-hidden="true">›</i></button><div id="hubNotes" class="hub-notes"></div></div>
+  </section>
+  <section id="boxView" class="store-view" aria-label="物品" hidden>
+    <div class="store-view-head"><button type="button" class="store-return" data-home>← 储藏间</button><h2>物品</h2><button id="addBtn" type="button" class="primary-btn cattea-tool-btn cattea-tool-btn-primary">＋ 添加</button></div>
+    <div class="main"><section class="inventory" aria-label="物品">
+      <nav id="places" class="places" aria-label="按存放位置查看"></nav>
+      <div class="filter-row"><div id="types" class="type-chips" role="group" aria-label="按类别筛选"></div><div class="view-tools"><button id="searchBtn" type="button" class="tool-icon" aria-label="搜索" aria-expanded="false"><svg aria-hidden="true"><use href="#" data-icon="magnifying-glass-tilted-left"/></svg></button><div class="view-switch" role="group" aria-label="格子显示"><button type="button" data-mode="icon" aria-pressed="true">图标</button><button type="button" data-mode="text" aria-pressed="false">文字</button></div></div></div>
+      <label class="search" id="searchRow" hidden><input id="search" type="search" placeholder="找找看…" aria-label="搜索物品"></label>
+      <div class="chest cattea-tool-card"><div class="chest-head"><b id="chestTitle">全部</b><button id="sortBtn" class="sort-btn" type="button">排序 · 自定</button></div><div class="slot-grid" id="grid" aria-label="物品格子"></div></div>
+      <div class="bottomline"><button id="placesBtn" class="text-btn" type="button">管理位置</button><button id="exportBtn" class="text-btn" type="button">备份</button><button id="importBtn" class="text-btn" type="button">从旧冰箱导入</button></div>
+    </section></div>
+  </section>
+  <section id="notesView" class="store-view" aria-label="便签" hidden><div class="store-view-head"><button type="button" class="store-return" data-home>← 储藏间</button><h2>便签</h2><button type="button" class="primary-btn cattea-tool-btn cattea-tool-btn-primary" id="newNoteBtn">＋ 写便签</button></div><div id="noteWall" class="store-note-wall" aria-live="polite"></div></section>
+  <section id="attentionView" class="store-view" aria-label="提醒" hidden><div class="store-view-head"><button type="button" class="store-return" data-home>← 储藏间</button><h2>提醒</h2></div><div id="attention" class="store-attention"></div></section>
+</div>
+</main>
+<div id="overlay" class="overlay" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='storeroom.js') }}" defer></script>
+</body>
+</html>
