@@ -25,5 +25,35 @@ class StoreTests(unittest.TestCase):
         clean=storeroom_store.validate_state(state)
         self.assertEqual(clean["sites"][0],{"id":"home","name":"Home"})
 
+    def test_read_migrates_legacy_daily_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn=storeroom_store.database(Path(tmp)/"store.db")
+            legacy={
+                "schema":4,"demo":False,"sites":[{"id":"home","name":"Home"}],
+                "places":[{"id":"daily","name":"Daily supplies","mode":"stock","checkDays":90}],
+                "items":[{"id":"soap","name":"Soap","type":"supply","quantity":1,"unit":"bar","siteId":"home","placeId":"daily","storage":"room","minQty":0}],
+                "notes":[],
+            }
+            import json
+            conn.execute("INSERT INTO storeroom_state(id,data_json,revision,updated_at) VALUES(1,?,?,?)",(json.dumps(legacy),7,"2026-12-08T00:00:00+00:00"))
+            conn.commit()
+            loaded=storeroom_store.read(conn)
+            self.assertEqual(loaded["revision"],7)
+            self.assertNotIn("daily",{p["id"] for p in loaded["state"]["places"]})
+            self.assertEqual(loaded["state"]["items"][0]["placeId"],"pantry")
+            conn.close()
+
+    def test_legacy_daily_place_migrates_to_pantry(self):
+        state={
+            "schema":4,"demo":False,"sites":[{"id":"home","name":"Home"}],
+            "places":[{"id":"daily","name":"Daily supplies","mode":"stock","checkDays":90}],
+            "items":[{"id":"tissues","name":"Tissues","type":"supply","quantity":1,"unit":"pack","siteId":"home","placeId":"daily","storage":"room","minQty":0}],
+            "notes":[],
+        }
+        clean=storeroom_store.validate_state(state)
+        self.assertNotIn("daily",{p["id"] for p in clean["places"]})
+        self.assertIn("pantry",{p["id"] for p in clean["places"]})
+        self.assertEqual(clean["items"][0]["placeId"],"pantry")
+
 if __name__=="__main__":
     unittest.main()

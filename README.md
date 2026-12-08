@@ -6,12 +6,14 @@ Umi Storeroom is designed for household-scale inventory: food, medicine, daily s
 
 ## What is included
 
-- Dark, mobile-friendly inventory UI
+- Dark, mobile-friendly inventory UI with icon shelves and a compact text-list mode
 - Multi-site and per-site storage-place model
 - SQLite-backed canonical state with optimistic revision checks
 - Expiry, use-by, low-stock, and overdue-check attention states
 - JSON backup/import in the web UI
 - Item photos stored outside the database
+- Two-line item labels in icon view and full-width rows in text view
+- Automatic bilingual item-icon matching with manual icon override
 - Standalone MCP server exposing read and semantic mutation tools
 - In-memory tests for MCP mutations so automated tests never touch real inventory
 
@@ -44,7 +46,7 @@ For the normal `/mcp` endpoint, configure a bearer token with `STOREROOM_MCP_AUT
 
 ## Data model
 
-A **site** is a top-level physical location such as Home, a second home, or temporary accommodation. A **place** is a storage position inside a site, such as a fridge, pantry, medicine cabinet, or utility cupboard. Items reference both.
+A **site** is a top-level physical location such as Home, a second home, or temporary accommodation. A **place** is a real storage position inside a site, such as a fridge, pantry, or medicine cabinet. Item category is separate: food, medicine, supplies, and other items can share the same physical place and be filtered by type. Legacy `daily` / daily-supplies places are migrated into the pantry instead of duplicating a category as a location.
 
 Writes use an integer revision. If two browser/MCP writers race, stale writes are rejected; the MCP adapter refetches the current state and replays the semantic operation instead of replacing a newer snapshot.
 

@@ -423,3 +423,30 @@ body.umi-storeroom-page .slip-item .ico{width:14px;height:14px;flex:none}
  body.umi-storeroom-page .store-note-wall{column-count:4}
 }
 @media (prefers-reduced-motion:reduce){body.umi-storeroom-page .slip{transform:none}}
+
+/* 0.2.0 | readable icon shelves and a real text-list mode */
+body.umi-storeroom-page #grid[data-mode=icon] .item-glyph{gap:7px;height:100%;padding:3px 0 1px}
+body.umi-storeroom-page #grid[data-mode=icon] .item-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-overflow:ellipsis;overflow:hidden;overflow-wrap:anywhere;min-height:2.6em;max-width:100%;font-size:11px;line-height:1.3;text-align:center;letter-spacing:.035em;color:var(--tool-text-soft)}
+body.umi-storeroom-page #grid[data-mode=icon] .item-photo-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;height:100%}
+body.umi-storeroom-page #grid[data-mode=icon] .item-photo-stack>.item-photo{width:56%;height:56%;max-width:62px;max-height:62px;object-fit:contain}
+body.umi-storeroom-page #grid[data-mode=icon] .item-photo-stack>.item-fallback{width:100%}
+body.umi-storeroom-page #grid[data-mode=text]{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--tool-border-soft)}
+body.umi-storeroom-page #grid[data-mode=text] .slot{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;place-items:initial;width:100%;min-height:58px;aspect-ratio:auto;padding:9px 28px 9px 4px;border:0;border-bottom:1px solid var(--tool-border-soft);background:transparent;box-shadow:none;text-align:left;transform:none}
+body.umi-storeroom-page #grid[data-mode=text] .slot.filled:hover,body.umi-storeroom-page #grid[data-mode=text] .slot.filled:focus-visible{background:rgba(234,228,252,.045);border-color:var(--tool-border-soft);transform:none}
+body.umi-storeroom-page #grid[data-mode=text] .item-row-copy{display:flex;flex-direction:column;gap:3px;min-width:0;padding-right:18px}
+body.umi-storeroom-page #grid[data-mode=text] .item-row-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-family:"Noto Serif SC",serif;font-size:14px;line-height:1.4;letter-spacing:.055em;color:var(--tool-text)}
+body.umi-storeroom-page #grid[data-mode=text] .item-row-meta{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;line-height:1.35;letter-spacing:.045em;color:var(--tool-muted)}
+body.umi-storeroom-page #grid[data-mode=text] .slot .qty{position:static;justify-self:end;min-width:max-content;font-family:"Cormorant Garamond","Noto Serif SC",serif;font-size:15px;font-weight:500;line-height:1;color:var(--tool-text-soft);text-shadow:none}
+body.umi-storeroom-page #grid[data-mode=text] .slot.urgent:after,body.umi-storeroom-page #grid[data-mode=text] .slot.low:after{top:50%;right:6px;transform:translateY(-50%);box-shadow:none}
+body.umi-storeroom-page .inventory-empty{margin:0;padding:26px 4px;color:var(--tool-muted);font-family:"Noto Serif SC",serif;font-size:13px;letter-spacing:.08em}
+@media (max-width:660px){
+ body.umi-storeroom-page #grid[data-mode=icon] .item-glyph{gap:5px;padding-top:2px}
+ body.umi-storeroom-page #grid[data-mode=icon] .item-photo-stack{gap:4px}
+ body.umi-storeroom-page #grid[data-mode=icon] .item-photo-stack>.item-photo{width:48%;height:48%;max-width:40px;max-height:40px}
+ body.umi-storeroom-page #grid[data-mode=icon] .item-name{font-size:10.5px;line-height:1.25;min-height:2.5em;letter-spacing:.02em}
+ body.umi-storeroom-page #grid[data-mode=text] .slot{min-height:54px;padding:8px 23px 8px 2px}
+ body.umi-storeroom-page #grid[data-mode=text] .item-row-copy{gap:2px;padding-right:10px}
+ body.umi-storeroom-page #grid[data-mode=text] .item-row-name{font-size:13.5px;letter-spacing:.035em}
+ body.umi-storeroom-page #grid[data-mode=text] .item-row-meta{font-size:10.5px}
+ body.umi-storeroom-page #grid[data-mode=text] .slot .qty{font-size:14px}
+}

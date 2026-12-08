@@ -7,41 +7,55 @@
     {id:'fridge',name:'冰箱',mode:'fresh',checkDays:0},
     {id:'pantry',name:'储物柜',mode:'stock',checkDays:60},
     {id:'meds',name:'药品收纳',mode:'medicine',checkDays:0},
-    {id:'daily',name:'日用品柜',mode:'stock',checkDays:90},
     {id:'other',name:'其他位置',mode:'general',checkDays:0}
   ];
   const BASE_SITES=[{id:'home',name:'Home'}];
-  const LEGACY={'冷藏区':['fridge','chilled'],'冷冻区':['fridge','frozen'],'常温食品柜':['pantry','room'],'药品抽屉':['meds','room'],'日用品柜':['daily','room'],'其他':['other','room']};
+  const LEGACY={'冷藏区':['fridge','chilled'],'冷冻区':['fridge','frozen'],'常温食品柜':['pantry','room'],'药品抽屉':['meds','room'],'日用品柜':['pantry','room'],'其他':['other','room']};
   const $=id=>document.getElementById(id);
   const ICON_URL=document.getElementById('room')?.dataset.icons||'';
   const ICON_WORDS=[
-    // household and medicine first, so 洗面奶 / 金针菇-style overlaps resolve the right way
-    ['lotion-bottle','乳液 护肤 面霜 洗面 精华 防晒'],['bubbles','洗衣 洗发 沐浴 洗洁 消毒 清洁 洗手'],['soap','皂'],['toothbrush','牙刷 牙膏 牙线'],
-    ['sponge','海绵 抹布 百洁'],['broom','扫把 拖把'],['battery','电池'],['light-bulb','灯泡'],['candle','蜡烛 香薰'],['socks','袜'],
-    ['scissors','剪刀'],['lipstick','口红 唇'],['wastebasket','垃圾'],['roll-of-paper','纸巾 卷纸 抽纸 湿巾'],
-    ['adhesive-bandage','创可贴 绷带 纱布'],['thermometer','体温'],['syringe','注射'],['pill','药 胶囊 维生素 冲剂 片剂'],
-    // food
-    ['egg','蛋'],['cut-of-meat','牛肉 猪肉 羊肉 牛排 排骨 肉馅 五花 里脊 肉'],['poultry-leg','鸡腿 鸡翅 鸡 鸭 鹅'],['bacon','培根 火腿 香肠 腊肠'],
-    ['shrimp','虾'],['crab','蟹'],['fish','鱼 三文 鳕'],['beverage-box','牛奶 奶 豆浆'],['cheese-wedge','奶酪 芝士'],['butter','黄油'],
-    ['croissant','可颂 牛角'],['bread','面包 吐司 馒头 饼'],['rice-ball','饭团'],['bento-box','便当 盒饭'],['dumpling','饺 馄饨 包子 汤圆'],
-    ['salt','盐 调料 酱油 醋 胡椒 味精 鸡精 香料 油'],['honey-pot','蜂蜜 果酱 酱 膏'],['steaming-bowl','面 粉 粥 汤 螺蛳 酸辣'],['cooked-rice','米 饭'],
-    ['canned-food','罐头 罐'],['hot-pepper','辣椒 辣 椒'],['onion','洋葱 葱'],['garlic','蒜'],['carrot','胡萝卜 萝卜'],
-    ['broccoli','西兰花 花菜'],['leafy-green','菜 生菜 菠菜 白菜'],['tomato','番茄 西红柿'],['potato','土豆 马铃薯 红薯'],['mushroom','菇 蘑 菌'],
-    ['ear-of-corn','玉米'],['cucumber','黄瓜 青瓜'],['strawberry','草莓'],['red-apple','苹果'],['banana','香蕉'],['grapes','葡萄 提子'],['lemon','柠檬'],
-    ['tangerine','橘 橙 柑'],['watermelon','西瓜'],['cherries','樱桃 车厘子'],['peach','桃'],['ice-cream','冰淇淋 雪糕 冰激凌'],['shortcake','蛋糕'],
-    ['cookie','饼干 曲奇'],['chocolate-bar','巧克力'],['candy','糖果 软糖 糖'],['bubble-tea','奶茶'],['hot-beverage','咖啡'],['teacup-without-handle','茶'],
-    ['beer-mug','啤酒'],['wine-glass','酒'],['cup-with-straw','饮料 果汁 可乐 汽水 矿泉水'],['ice','冰块'],['takeout-box','外卖 剩菜'],
-    ['basket','篮 筐'],['roll-of-paper','纸']
+    ['lotion-bottle','乳液 护肤 面霜 洗面 精华 防晒 lotion skincare cream serum sunscreen'],['bubbles','洗衣 洗发 沐浴 洗洁 消毒 清洁 洗手 detergent shampoo conditioner bodywash cleaner disinfectant'],['soap','皂 soap'],['toothbrush','牙刷 牙膏 牙线 toothbrush toothpaste floss'],
+    ['sponge','海绵 抹布 百洁 sponge cloth'],['broom','扫把 拖把 broom mop'],['battery','电池 battery batteries'],['light-bulb','灯泡 bulb lightbulb'],['candle','蜡烛 香薰 candle candles'],['socks','袜 socks sock'],
+    ['scissors','剪刀 scissors'],['lipstick','口红 唇 lipstick'],['wastebasket','垃圾 trash rubbish waste'],['roll-of-paper','纸巾 卷纸 抽纸 湿巾 tissue tissues paper-towel wipes'],
+    ['package','卫生巾 棉条 tampon sanitary-pad'],['adhesive-bandage','创可贴 绷带 纱布 bandage plaster gauze'],['thermometer','体温 thermometer'],['syringe','注射 syringe injection'],['pill','药 胶囊 维生素 冲剂 片剂 medicine pill pills tablet tablets capsule capsules caplet caplets'],
+    ['egg','蛋 egg eggs'],['cut-of-meat','牛肉 猪肉 羊肉 牛排 排骨 肉馅 五花 里脊 肉 beef pork lamb steak meat'],['poultry-leg','鸡腿 鸡翅 鸡 鸭 鹅 chicken duck poultry'],['bacon','培根 火腿 香肠 腊肠 bacon ham sausage'],
+    ['shrimp','虾 shrimp prawn'],['crab','蟹 crab'],['fish','鱼 三文 鳕 fish salmon cod'],['beverage-box','牛奶 奶 豆浆 milk soy-milk milk-beverage milk-drink'],['cheese-wedge','奶酪 芝士 cheese'],['butter','黄油 butter'],
+    ['croissant','可颂 牛角 croissant'],['bread','面包 吐司 馒头 饼 bread toast bun'],['rice-ball','饭团 onigiri'],['bento-box','便当 盒饭 bento'],['dumpling','饺 馄饨 包子 汤圆 dumpling dumplings wonton'],
+    ['salt','盐 调料 酱油 醋 胡椒 味精 鸡精 香料 油 salt seasoning sauce vinegar pepper spice oil'],['honey-pot','蜂蜜 果酱 酱 膏 honey jam spread'],['steaming-bowl','面 粉 粥 汤 螺蛳 酸辣 noodle noodles porridge soup'],['cooked-rice','米 饭 rice'],
+    ['canned-food','罐头 罐 canned'],['hot-pepper','辣椒 辣 椒 chili chilli'],['onion','洋葱 葱 onion'],['garlic','蒜 garlic'],['carrot','胡萝卜 萝卜 carrot'],
+    ['broccoli','西兰花 花菜 broccoli cauliflower'],['leafy-green','菜 生菜 菠菜 白菜 lettuce spinach cabbage'],['tomato','番茄 西红柿 tomato'],['potato','土豆 马铃薯 红薯 potato sweet-potato'],['mushroom','菇 蘑 菌 mushroom'],
+    ['ear-of-corn','玉米 corn'],['cucumber','黄瓜 青瓜 cucumber'],['strawberry','草莓 strawberry'],['red-apple','苹果 apple'],['banana','香蕉 banana'],['grapes','葡萄 提子 grape grapes'],['lemon','柠檬 lemon'],
+    ['tangerine','橘 橙 柑 orange tangerine mandarin'],['watermelon','西瓜 watermelon'],['cherries','樱桃 车厘子 cherry cherries'],['peach','桃 peach'],['ice-cream','冰淇淋 雪糕 冰激凌 icecream ice-cream gelato'],['shortcake','蛋糕 cake shortcake cheesecake'],
+    ['cookie','饼干 曲奇 cookie cookies biscuit biscuits'],['chocolate-bar','巧克力 chocolate choc'],['candy','糖果 软糖 糖 candy gummy gummies'],['bubble-tea','奶茶 boba milk-tea bubble-tea'],['hot-beverage','咖啡 coffee latte espresso mocha'],['teacup-without-handle','茶 tea'],
+    ['beer-mug','啤酒 beer'],['wine-glass','酒 wine'],['cup-with-straw','饮料 果汁 可乐 汽水 矿泉水 瓶装水 drink juice cola soda water tea-drink iced-tea bottled-water'],['ice','冰块 ice'],['takeout-box','外卖 剩菜 takeaway takeout leftovers'],
+    ['basket','篮 筐 basket'],['roll-of-paper','纸 paper']
   ].map(([id,w])=>[id,w.split(' ')]);
   const ICON_IDS=[...new Set(ICON_WORDS.map(([id])=>id).concat(['bowl-with-spoon','package']))];
   // the picker shows food first, then medicine, then household things
   const PICK_ORDER=[...ICON_IDS.slice(ICON_IDS.indexOf('egg')),...ICON_IDS.slice(ICON_IDS.indexOf('adhesive-bandage'),ICON_IDS.indexOf('egg')),...ICON_IDS.slice(0,ICON_IDS.indexOf('adhesive-bandage'))].filter((v,i,a)=>a.indexOf(v)===i);
   const TYPE_ICON={food:'bowl-with-spoon',medicine:'pill',supply:'package',other:'package'};
+  const iconWordMatchIndex=(text,word)=>{
+    const w=String(word||'').toLowerCase();
+    if(!w)return -1;
+    if(!/[a-z0-9]/.test(w))return text.lastIndexOf(w);
+    const escaped=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[-_]+/g,'[-_\\s]+');
+    const re=new RegExp(`(^|[^a-z0-9])(${escaped})(?=$|[^a-z0-9])`,'ig');
+    let match,last=-1;
+    while((match=re.exec(text))){last=match.index+match[1].length;if(!match[0].length)re.lastIndex++;}
+    return last;
+  };
   const iconFor=x=>{
     if(x.icon&&ICON_IDS.includes(x.icon))return x.icon;
-    const n=String(x.name||'').toLowerCase();
-    for(const [id,words] of ICON_WORDS)if(words.some(w=>n.includes(w)))return id;
-    return TYPE_ICON[x.type]||'package';
+    const text=[x.name,x.spec].filter(Boolean).join(' ').toLowerCase();
+    let best=null;
+    for(const [id,words] of ICON_WORDS)for(const word of words){
+      const index=iconWordMatchIndex(text,word);
+      if(index<0)continue;
+      const specificity=String(word).replace(/[-_\s]+/g,'').length;
+      const score=specificity*10000+index;
+      if(!best||score>best.score)best={id,score};
+    }
+    return best?.id||TYPE_ICON[x.type]||'package';
   };
   const icon=(id,cls='ico')=>`<svg class="${cls}" aria-hidden="true"><use href="${ICON_URL}#i-${id}"/></svg>`;
   let viewMode='icon';try{if(localStorage.getItem('umi-storeroom-view')==='text')viewMode='text';}catch(e){}
@@ -60,14 +74,20 @@
     {id:'demo4',type:'food',name:'大米',quantity:1,unit:'袋',placeId:'pantry',storage:'room',lastCheckedAt:plusDays(-71),emoji:'',minQty:1},
     {id:'demo5',type:'food',name:'罐头',quantity:3,unit:'罐',placeId:'pantry',storage:'room',lastCheckedAt:plusDays(-69),emoji:'',minQty:1},
     {id:'demo6',type:'medicine',name:'备用药品',quantity:8,unit:'片',placeId:'meds',storage:'room',expiresAt:plusDays(70),emoji:'',minQty:4},
-    {id:'demo7',type:'supply',name:'纸巾',quantity:2,unit:'包',placeId:'daily',storage:'room',emoji:'',minQty:3},
-    {id:'demo8',type:'supply',name:'洗衣液',quantity:1,unit:'瓶',placeId:'daily',storage:'room',emoji:'',minQty:1}
+    {id:'demo7',type:'supply',name:'纸巾',quantity:2,unit:'包',placeId:'pantry',storage:'room',emoji:'',minQty:3},
+    {id:'demo8',type:'supply',name:'洗衣液',quantity:1,unit:'瓶',placeId:'pantry',storage:'room',emoji:'',minQty:1}
   ]});
   const normalizeSites=s=>Array.isArray(s)&&s.length?s.slice(0,80).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,48)})):structuredClone(BASE_SITES);
-  const normalizePlaces=p=>Array.isArray(p)&&p.length?p.slice(0,40).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,32),mode:MODES.some(m=>m[0]===x.mode)?x.mode:'general',checkDays:Math.min(365,Math.max(0,Number(x.checkDays)||0))})):structuredClone(BASE_PLACES);
+  const normalizePlaces=p=>{
+    const raw=Array.isArray(p)&&p.length?p:BASE_PLACES;
+    const places=raw.slice(0,40).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()&&x.id!=='daily').map(x=>({id:x.id,name:x.name.trim().slice(0,32),mode:MODES.some(m=>m[0]===x.mode)?x.mode:'general',checkDays:Math.min(365,Math.max(0,Number(x.checkDays)||0))}));
+    if(!places.some(x=>x.id==='pantry'))places.push(structuredClone(BASE_PLACES.find(x=>x.id==='pantry')));
+    return places;
+  };
   const convertItem=(x,places,sites)=>{
     const legacy=LEGACY[x.location]||['other','room'];
-    const placeId=places.some(p=>p.id===x.placeId)?x.placeId:(places.some(p=>p.id===legacy[0])?legacy[0]:places[0].id);
+    const requestedPlace=x.placeId==='daily'?'pantry':x.placeId;
+    const placeId=places.some(p=>p.id===requestedPlace)?requestedPlace:(places.some(p=>p.id===legacy[0])?legacy[0]:places[0].id);
     const storage=['chilled','frozen','room'].includes(x.storage)?x.storage:legacy[1];
     const siteId=sites.some(s=>s.id===x.siteId)?x.siteId:(sites.some(s=>s.id==='home')?'home':sites[0].id);
     return {...x,siteId,placeId,storage,lastCheckedAt:x.lastCheckedAt||'',photo:x.photo||''};
@@ -219,13 +239,13 @@
     return list;
   };
   const photoURL=x=>x.photo&&/^[0-9a-f]{32}\.jpg$/.test(x.photo)?PHOTO_API+'/'+x.photo:'';
-  // a slot shows the owner's photo first; otherwise the icon (icon view) or the name (text view)
-  function iconMarkup(x,mode=viewMode){
-    const fallback=mode==='text'?`<span class="item-mark">${esc(x.name||'物品')}</span>`:`<span class="item-glyph">${icon(iconFor(x))}<span class="item-name">${esc(x.name||'物品')}</span></span>`;
+  function iconMarkup(x){
+    const fallback=`<span class="item-glyph">${icon(iconFor(x))}<span class="item-name">${esc(x.name||'物品')}</span></span>`;
     const photo=photoURL(x);
-    if(photo)return `<img class="item-photo" loading="lazy" src="${photo}" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="item-fallback" hidden>${fallback}</span>`;
+    if(photo)return `<span class="item-photo-stack"><img class="item-photo" loading="lazy" src="${photo}" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false;this.parentElement.querySelector('.item-photo-name').hidden=true"><span class="item-fallback" hidden>${fallback}</span><span class="item-name item-photo-name">${esc(x.name||'物品')}</span></span>`;
     return `<span class="item-fallback">${fallback}</span>`;
   }
+  function textRowMarkup(x){return `<span class="item-row-copy"><span class="item-row-name">${esc(x.name||'物品')}</span><span class="item-row-meta">${esc(locationText(x))}</span></span>`;}
   function toast(msg){const n=$('toast');n.textContent=msg;n.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('visible'),2700);}
   function render(){
     const list=shown(),siteItems=state.items.filter(x=>x.siteId===activeSite),total=siteItems.length,warnings=alerts();
@@ -250,24 +270,32 @@
     document.querySelectorAll('.view-switch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===viewMode)));
     $('chestTitle').textContent=`${active==='all'?'全部':place(active).name} · ${list.length} 件`+(state.demo?' · 演示':'');
     const grid=$('grid');grid.replaceChildren();grid.dataset.mode=viewMode;
-    // finish the last row and leave one empty row to put things in, rather than a wall of 40 empty boxes
-    const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length||8;
-    for(let i=0,cap=Math.max(cols*2,Math.ceil((list.length+1)/cols)*cols);i<cap;i++){
-      const x=list[i],el=document.createElement(x?'button':'div');
-      el.className='slot'+(x?' filled':'');
-      if(x){
-        const d=due(x);if(d&&d.kind!=='normal')el.classList.add('urgent');else if(low(x)||check(x))el.classList.add('low');
-        el.type='button';el.setAttribute('aria-label',`${x.name}，${niceNum(x.quantity)} ${x.unit||'件'}，${locationText(x)}`);
-        el.innerHTML=iconMarkup(x)+`<span class="qty">${niceNum(x.quantity)}</span>`;
-        el.onclick=()=>details(x.id);
-        el.onmouseenter=e=>showTip(x,e);el.onmousemove=moveTip;el.onmouseleave=hideTip;
-        el.draggable=active==='all'&&typeFilter==='all'&&!query&&order==='manual';
-        el.ondragstart=e=>{dragId=x.id;e.dataTransfer.setData('text/plain',dragId);hideTip();};
-        el.ondragover=e=>{if(dragId)e.preventDefault();};
-        el.ondrop=async e=>{e.preventDefault();if(dragId&&dragId!==x.id){const a=state.items.findIndex(y=>y.id===dragId),b=state.items.findIndex(y=>y.id===x.id);if(a>=0&&b>=0)mutate(draft=>{[draft.items[a],draft.items[b]]=[draft.items[b],draft.items[a]];});}dragId=null;};
-        el.ondragend=()=>dragId=null;
-      }else el.setAttribute('aria-hidden','true');
+    const appendItem=x=>{
+      const el=document.createElement('button');
+      el.className='slot filled';
+      const d=due(x);if(d&&d.kind!=='normal')el.classList.add('urgent');else if(low(x)||check(x))el.classList.add('low');
+      el.type='button';el.setAttribute('aria-label',`${x.name}，${niceNum(x.quantity)} ${x.unit||'件'}，${locationText(x)}`);
+      el.innerHTML=(viewMode==='text'?textRowMarkup(x):iconMarkup(x))+`<span class="qty">${niceNum(x.quantity)}${viewMode==='text'?' '+esc(x.unit||'件'):''}</span>`;
+      el.onclick=()=>details(x.id);
+      el.onmouseenter=e=>showTip(x,e);el.onmousemove=moveTip;el.onmouseleave=hideTip;
+      el.draggable=active==='all'&&typeFilter==='all'&&!query&&order==='manual';
+      el.ondragstart=e=>{dragId=x.id;e.dataTransfer.setData('text/plain',dragId);hideTip();};
+      el.ondragover=e=>{if(dragId)e.preventDefault();};
+      el.ondrop=async e=>{e.preventDefault();if(dragId&&dragId!==x.id){const a=state.items.findIndex(y=>y.id===dragId),b=state.items.findIndex(y=>y.id===x.id);if(a>=0&&b>=0)mutate(draft=>{[draft.items[a],draft.items[b]]=[draft.items[b],draft.items[a]];});}dragId=null;};
+      el.ondragend=()=>dragId=null;
       grid.appendChild(el);
+    };
+    if(viewMode==='text'){
+      list.forEach(appendItem);
+      if(!list.length){const empty=document.createElement('p');empty.className='inventory-empty';empty.textContent='这一栏还没有物品。';grid.appendChild(empty);}
+    }else{
+      const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length||8;
+      const cap=Math.max(cols*2,Math.ceil((list.length+1)/cols)*cols);
+      for(let i=0;i<cap;i++){
+        const x=list[i];
+        if(x){appendItem(x);continue;}
+        const empty=document.createElement('div');empty.className='slot';empty.setAttribute('aria-hidden','true');grid.appendChild(empty);
+      }
     }
     renderAttention(warnings);
     renderNotes();showView();hideTip();

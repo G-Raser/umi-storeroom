@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 2026-12-08
+
+- Separate physical storage places from item categories: remove the default daily-supplies place and migrate legacy `daily` items into the pantry. Food and supplies can share a pantry and be filtered by type.
+- Keep icon-view labels readable for two lines, including photo-backed items.
+- Turn text view into a real full-width inventory list with item/location on the left and quantity/unit on the right.
+- Improve automatic item-icon matching with bilingual keywords, whole-word English matching, specific-term priority, and manual override.
+- Add migration coverage for legacy daily-supplies data and update MCP defaults.
+
 ## 0.1.0 — 2026-12-08
 
 - Initial standalone public release.

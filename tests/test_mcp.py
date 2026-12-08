@@ -38,7 +38,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(out["item"]["name"],"牛肉")
         self.assertEqual(out["item"]["place"]["id"],"fridge")
         self.assertFalse(b.state["demo"])
-        self.assertEqual([p["id"] for p in b.state["places"]],["fridge","pantry","meds","daily","other"])
+        self.assertEqual([p["id"] for p in b.state["places"]],["fridge","pantry","meds","other"])
         self.assertEqual(b.state["sites"],[{"id":"home","name":"Home"}])
         self.assertEqual(out["item"]["site"]["id"],"home")
 

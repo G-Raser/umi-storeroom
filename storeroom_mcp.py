@@ -18,7 +18,7 @@ DEFAULT_MCP_TOKEN_FILE=ROOT/".runtime"/"mcp-auth-token"
 DEFAULT_PATH_SECRET_FILE=ROOT/".runtime"/"path-secret"
 PATH_PREFIX="/_client"
 SERVER_NAME="umi-storeroom"
-SERVER_VERSION="0.1.0"
+SERVER_VERSION="0.2.0"
 def _local_timezone():
     try:return ZoneInfo(os.getenv("STOREROOM_TIMEZONE","UTC"))
     except Exception:return ZoneInfo("UTC")
@@ -27,7 +27,6 @@ BASE_PLACES=[
     {"id":"fridge","name":"冰箱","mode":"fresh","checkDays":0},
     {"id":"pantry","name":"储物柜","mode":"stock","checkDays":60},
     {"id":"meds","name":"药品收纳","mode":"medicine","checkDays":0},
-    {"id":"daily","name":"日用品柜","mode":"stock","checkDays":90},
     {"id":"other","name":"其他位置","mode":"general","checkDays":0},
 ]
 BASE_SITES=[{"id":"home","name":"Home"}]
@@ -298,7 +297,7 @@ def handle_message(message:dict)->dict|None:
     return {"jsonrpc":"2.0","id":rid,"error":{"code":-32601,"message":"Method not found"}}
 
 class Handler(BaseHTTPRequestHandler):
-    server_version="UmiStoreroomMCP/0.1"
+    server_version="UmiStoreroomMCP/0.2"
     def log_message(self,fmt,*args):pass
     def send_json(self,payload,code=200):
         encoded=json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode();self.send_response(code);self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Cache-Control","no-store");self.send_header("Content-Length",str(len(encoded)));self.end_headers();self.wfile.write(encoded)

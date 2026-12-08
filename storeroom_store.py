@@ -11,6 +11,8 @@ DB_PATH = ROOT / "instance" / "storeroom.db"
 MAX_STATE_BYTES = 1024 * 1024
 DEFAULT_SITE_ID = "home"
 DEFAULT_SITES = [{"id": DEFAULT_SITE_ID, "name": "Home"}]
+DEFAULT_PANTRY = {"id": "pantry", "name": "储物柜", "mode": "stock", "checkDays": 60}
+PLACE_ALIASES = {"daily": "pantry"}
 
 class StoreroomError(ValueError):
     pass
@@ -74,10 +76,15 @@ def validate_state(value) -> dict:
 
     clean_places = []
     place_ids = set()
+    needs_pantry = any(isinstance(raw, dict) and raw.get("id") == "daily" for raw in places) or any(
+        isinstance(raw, dict) and raw.get("placeId") == "daily" for raw in items
+    )
     for raw in places:
         if not isinstance(raw, dict):
             raise StoreroomError("收纳位置格式无效。")
         pid = _clean_text(raw.get("id"), 80)
+        if pid in PLACE_ALIASES:
+            continue
         name = _clean_text(raw.get("name"), 32).strip()
         mode = raw.get("mode") if raw.get("mode") in {"fresh", "stock", "medicine", "general"} else "general"
         if not pid or not name or pid in place_ids:
@@ -88,6 +95,9 @@ def validate_state(value) -> dict:
         except (TypeError, ValueError):
             check_days = 0
         clean_places.append({"id": pid, "name": name, "mode": mode, "checkDays": check_days})
+    if needs_pantry and "pantry" not in place_ids:
+        clean_places.append(dict(DEFAULT_PANTRY))
+        place_ids.add("pantry")
 
     clean_items = []
     item_ids = set()
@@ -97,6 +107,7 @@ def validate_state(value) -> dict:
         iid = _clean_text(raw.get("id"), 120)
         name = _clean_text(raw.get("name"), 80).strip()
         place_id = _clean_text(raw.get("placeId"), 80)
+        place_id = PLACE_ALIASES.get(place_id, place_id)
         site_id = _clean_text(raw.get("siteId") or DEFAULT_SITE_ID, 80)
         if not iid or not name or iid in item_ids or place_id not in place_ids or site_id not in site_ids:
             raise StoreroomError("物品格式无效。")
@@ -165,7 +176,7 @@ def read(conn: sqlite3.Connection) -> dict:
         return {"exists": False, "state": None, "revision": 0, "updated_at": None}
     return {
         "exists": True,
-        "state": json.loads(row["data_json"]),
+        "state": validate_state(json.loads(row["data_json"])),
         "revision": int(row["revision"]),
         "updated_at": row["updated_at"],
     }
